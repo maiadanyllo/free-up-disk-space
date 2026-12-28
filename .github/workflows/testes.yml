@@ -22,7 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         sistema: [windows-latest, macos-latest, ubuntu-latest]
-        python: ["3.9", "3.14"]
+        python: ["3.14"]
+        include: # o mais antigo que a skill aceita; o Ubuntu mais novo já não oferece
+          - { sistema: windows-latest, python: "3.9" }
+          - { sistema: macos-latest, python: "3.9" }
+          - { sistema: ubuntu-24.04, python: "3.9" }
     steps:
       - uses: actions/checkout@v7
         with:
