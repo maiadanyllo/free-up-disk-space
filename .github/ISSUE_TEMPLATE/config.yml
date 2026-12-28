@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/maiadanyllo/free-up-disk-space/security/advisories/new
+    about: A skill pode apagar o que não deveria? Avise em particular.

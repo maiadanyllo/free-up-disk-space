@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+/exemplo.html
+/dist/
+.DS_Store
+Thumbs.db
+
+# Saídas de análise têm nomes de pastas da pessoa
+medicao.json
+pastas.tsv
+arquivos.tsv
+sem-acesso.txt
+itens.json
+calculado.json
+apagados.tsv
+mapa.html
+
+CLAUDE.local.md

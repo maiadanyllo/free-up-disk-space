@@ -1,0 +1,26 @@
+name: Algo deu errado
+description: A medição falhou, a página ficou errada ou algo foi classificado mal
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Tire nomes de pastas e arquivos pessoais antes de enviar. Esta página é pública.
+  - type: textarea
+    id: ocorrido
+    attributes:
+      label: O que aconteceu e o que você esperava
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema
+      options: [Windows, Mac, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: autoteste
+    attributes:
+      label: Resultado do autoteste, se puder
+      description: "python evals/testar_scripts.py, dentro da pasta da skill"
+      render: text

@@ -1,0 +1,10 @@
+{
+  "name": "free-up-disk-space",
+  "version": "1.0.0",
+  "description": "Descobre o que enche o disco, mostra numa página visual e só apaga o que você confirmar. Windows, Mac e Linux.",
+  "author": { "name": "maiadanyllo", "url": "https://github.com/maiadanyllo" },
+  "homepage": "https://github.com/maiadanyllo/free-up-disk-space",
+  "repository": "https://github.com/maiadanyllo/free-up-disk-space",
+  "license": "MIT",
+  "keywords": ["disk-space", "disk-cleanup", "windows", "macos", "linux"]
+}

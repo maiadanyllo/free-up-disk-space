@@ -1,0 +1,12 @@
+{
+  "name": "maiadanyllo",
+  "owner": { "name": "maiadanyllo" },
+  "metadata": { "description": "Skills de maiadanyllo para o Claude Code" },
+  "plugins": [
+    {
+      "name": "free-up-disk-space",
+      "source": "./",
+      "description": "Descobre o que enche o disco, mostra numa página visual e só apaga o que você confirmar. Windows, Mac e Linux."
+    }
+  ]
+}

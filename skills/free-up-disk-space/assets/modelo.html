@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa do disco</title>
+<style>
+:root{color-scheme:light;--page:#e9eef3;--panel:#fff;--ink:#16212c;--ink2:#536271;--line:#d3dce4;--keep:#c3ced8;--keep-ink:#16212c;--safe:#00b894;--shrink:#257de0;--you:#f47230;--on-safe:#10201c;--on-shrink:#fff;--on-you:#2a1206;--focus:#16212c}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0f161d;--panel:#18212b;--ink:#e8eef3;--ink2:#9fb0bf;--line:#2b3946;--keep:#3a4958;--keep-ink:#e8eef3;--safe:#00a888;--shrink:#338ced;--you:#e76624;--on-safe:#06140f;--on-shrink:#06121f;--on-you:#1c0b03;--focus:#e8eef3}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0f161d;--panel:#18212b;--ink:#e8eef3;--ink2:#9fb0bf;--line:#2b3946;--keep:#3a4958;--keep-ink:#e8eef3;--safe:#00a888;--shrink:#338ced;--you:#e76624;--on-safe:#06140f;--on-shrink:#06121f;--on-you:#1c0b03;--focus:#e8eef3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;padding-bottom:120px}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 0}
+h1,h2,h3,.num,.tile,.gh{font-family:Bahnschrift,"DIN Alternate","Segoe UI Variable Display","Segoe UI",sans-serif}
+h1{font-size:clamp(28px,3.7vw,42px);line-height:1.12;font-weight:600;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 20px;color:var(--ink2);max-width:92ch}
+.lede b{color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.map{position:relative;width:100%}
+.gh{position:absolute;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px;height:22px}
+.gh span{font-weight:400;color:var(--ink2)}
+.tile{position:absolute;border:0;padding:8px 10px;text-align:left;border-radius:4px;overflow:hidden;font-size:14px;line-height:1.2;color:var(--fg);background:var(--c);transition:background-color .25s}
+button.tile{cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.tile.xs{font-size:12px;padding:5px 5px;line-height:1.2}.tile.xs b{font-weight:600}
+button.tile:hover{filter:brightness(1.07)}
+.tile b{display:block;font-weight:600}
+.tile .big{font-size:26px;line-height:1.1;display:block;margin-top:2px;font-weight:600}
+.tile.on{color:var(--ink);background:repeating-linear-gradient(135deg,var(--c) 0 2px,var(--panel) 2px 9px)}
+.tile.on b,.tile.on .big,.tile.on .sm{background:var(--panel);width:max-content;max-width:100%;border-radius:3px;box-shadow:0 0 0 2px var(--panel);position:relative}.tile.on b{z-index:1}.tile .sm{margin-top:2px}
+.tile.free{background:repeating-linear-gradient(135deg,var(--keep) 0 1px,var(--panel) 1px 9px);color:var(--ink)}
+.g-apagar{--c:var(--safe);--fg:var(--on-safe)}.g-reduzir{--c:var(--shrink);--fg:var(--on-shrink)}.g-decidir{--c:var(--you);--fg:var(--on-you)}.g-manter{--c:var(--keep);--fg:var(--keep-ink)}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--page);padding:8px 12px;border-radius:6px;font-size:14px;line-height:1.35;max-width:300px;opacity:0}
+.tip.show{opacity:1}
+.hint{color:var(--ink2);font-size:14px;margin:10px 0 0}
+section{margin-top:56px}
+h2{font-size:28px;font-weight:600;line-height:1.15;margin:0 0 6px}
+.sub{color:var(--ink2);margin:0 0 20px;max-width:70ch}
+.warn{background:var(--panel);border-radius:10px;padding:20px 24px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:32px}
+.warn svg{grid-row:1/3;margin-top:3px}
+.warn h3,.know h3{margin:0;font-size:19px;font-weight:600;line-height:1.25}
+.warn p,.know p{margin:4px 0 0;color:var(--ink2)}
+.warn p{max-width:80ch}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.know code,.how code{font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.head .sub{margin:0}
+.head h2{display:flex;align-items:center;gap:10px}
+.sw{width:18px;height:18px;border-radius:4px;background:var(--c);flex:none}
+.btn{font:600 15px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink2)}
+.btn.pri{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.list{background:var(--panel);border-radius:10px;overflow:hidden}
+.row{border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row.on{background:color-mix(in srgb,var(--c) 11%,var(--panel))}
+.pick{display:grid;grid-template-columns:24px minmax(0,1fr) 200px 92px;gap:4px 16px;align-items:center;padding:12px 20px 2px;cursor:pointer}
+.pick input{width:20px;height:20px;margin:0;accent-color:var(--ink);cursor:pointer}
+.nm{font-weight:600;line-height:1.3}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;line-height:18px;border:1px solid var(--ink2);border-radius:4px;padding:0 6px;margin-left:8px;color:var(--ink);white-space:nowrap}
+.bar{height:14px}
+.bar i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0;min-width:2px}
+.num{font-size:21px;font-weight:600;text-align:right;white-space:nowrap}
+.num small{font-size:14px;font-weight:400;color:var(--ink2)}
+details{padding:0 20px 12px 60px;font-size:15px;color:var(--ink2)}
+summary{cursor:pointer;list-style:none;line-height:1.45}
+summary::-webkit-details-marker{display:none}
+summary u{text-decoration-color:var(--ink2);text-underline-offset:3px;color:var(--ink);white-space:nowrap}
+.how{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 4px;color:var(--ink)}
+.how dt{color:var(--ink2)}.how dd{margin:0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:10px;overflow:hidden}
+td{padding:14px 20px;border-top:1px solid var(--line);vertical-align:top}tr:first-child td{border-top:0}
+td:last-child{text-align:right}td p{margin:0;color:var(--ink2);font-size:15px;max-width:75ch}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:5}
+.dock>div{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap}
+.dock .num{text-align:left;font-size:26px;line-height:1.1}
+.dock label,.dock .cap{font-size:13px;color:var(--ink2);display:block}
+.gauge{flex:1;min-width:160px}
+.gauge div{height:14px;border-radius:4px;background:var(--keep);display:flex;justify-content:flex-end;gap:2px;overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--safe);transition:width .25s}
+textarea{width:100%;height:130px;margin:0;font:13px/1.4 "Cascadia Mono",Consolas,monospace;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);padding:10px}
+@media (max-width:760px){main{padding:24px 16px 0}.know{grid-template-columns:1fr}.pick{grid-template-columns:24px minmax(0,1fr) auto;padding:14px 14px 4px;gap:4px 12px}.pick .bar{grid-column:2/4;grid-row:2;height:8px}details{padding:4px 14px 14px 50px}.how{grid-template-columns:1fr;gap:0}.how dd{margin-bottom:8px}.dock>div{padding:10px 16px;gap:8px 16px}.dock .num{font-size:20px}.gauge{display:none}.btn{padding:9px 12px}td{padding:12px 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.bar-disco{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin:0 0 8px}
+.bar-disco i{display:block;background:var(--c);transition:flex-grow .25s}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:var(--ink2);margin:0 0 24px;padding:0;list-style:none}
+.leg li{display:flex;align-items:center;gap:7px}.leg .sw{width:12px;height:12px;border-radius:3px}.leg b{color:var(--ink);font-weight:600}
+.livre{--c:repeating-linear-gradient(135deg,var(--keep) 0 1px,var(--panel) 1px 6px)}.ganho{--c:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:28px 0 18px}
+.tools .esp{flex:1}
+.campo{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 3px 3px 14px;font-size:15px}
+.campo input{width:74px;font:600 16px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:transparent;border:0;padding:6px 0;text-align:right}
+.campo .btn{border:0;background:var(--page)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.msg{margin:-6px 0 16px;font-weight:600}.msg:empty{display:none}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:56px;align-items:center}
+.filtros input,.filtros select{font:15px "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.filtros input{flex:1;min-width:200px}
+.filtros+div>section:first-child{margin-top:32px}
+.warn+.warn{margin-top:12px}
+.nm small{display:block;font-weight:400;font-size:14px;color:var(--ink2);margin-top:1px}
+.rev .chip{border-color:var(--you);border-width:2px}
+.chip.mais{border-color:var(--you)}
+#manter>summary{list-style:none}#manter{padding:0;font-size:16px;color:var(--ink)}#manter>summary .btn{display:inline-block}#manter[open]>summary .btn{display:none}
+#manter table{margin-top:16px}
+[hidden]{display:none!important}
+.feito{background:var(--panel);border-left:6px solid var(--safe);border-radius:10px;padding:18px 24px;margin:0 0 24px}.feito h3{margin:0 0 4px;font-size:19px}.feito p{margin:0;color:var(--ink2)}
+</style></head><body><main>
+<h1 id="h1"></h1>
+<p class="lede" id="lede"></p>
+<div id="feito"></div>
+<div class="tabs" id="tabs" hidden></div>
+<div class="bar-disco" id="barra" aria-hidden="true"></div>
+<ul class="leg" id="legenda"></ul>
+<div id="avisos"></div>
+<div class="tools">
+<button class="btn" id="seguro">Marcar só o seguro</button>
+<div class="campo"><label for="meta">Quero livres</label><input id="meta" type="number" min="1" step="10"><span>GB</span><button class="btn" id="irMeta">Chegar à meta</button></div>
+<span class="esp"></span>
+<div role="group" aria-label="Agrupar o mapa por"><button class="btn" data-ver="decisao">O que fazer</button> <button class="btn" data-ver="tipo">O que é</button></div>
+</div>
+<p class="msg" id="msg" role="status"></p>
+<div class="map" id="map" role="group" aria-label="Mapa do disco. Cada bloco tem área proporcional ao tamanho"></div>
+<p class="hint">Quanto maior o bloco, mais espaço ele ocupa. Clique para marcar. Os cinza não devem ser apagados.</p>
+<div class="filtros"><input id="busca" type="search" placeholder="Procurar por nome" aria-label="Procurar por nome"><select id="tipo" aria-label="Mostrar só um tipo"></select></div>
+<div id="grupos"></div>
+<section id="secPorque"><h2>Por que o disco encheu</h2><p class="sub">O que cresce sozinho e como evitar que encha de novo.</p><div class="know" id="porques"></div></section>
+<section class="g-manter"><div class="head"><h2><span class="sw"></span><span id="tManter"></span></h2></div><details id="manter"><summary><p class="sub">Está aqui para a conta fechar. Apagar algo desta lista pode quebrar o sistema ou seus programas.</p><span class="btn">Ver a lista</span></summary><table><tbody id="corpoManter"></tbody></table></details></section>
+</main>
+<div class="dock"><div>
+<div><span class="cap">Marcado</span><div class="num" id="dMarcado" aria-live="polite"></div></div>
+<div><span class="cap">Livre depois</span><div class="num" id="dLivre"></div></div>
+<div class="gauge"><span class="cap" id="dTexto"></span><div><i id="dBarra"></i></div></div>
+<button class="btn" id="limpar">Limpar escolhas</button><button class="btn pri" id="copiar">Copiar meu pedido</button>
+<textarea id="saida" hidden readonly aria-label="Seu pedido"></textarea>
+</div></div><div class="tip" id="tip"></div>
+<script>
+const D=/*DADOS*/null;
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=(x,d)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const casas=x=>x<9.95?1:0,gb=x=>num(x,casas(x))+' GB';
+const dia=s=>{const[a,m,d]=s.slice(0,10).split('-');return`${d}/${m}/${a}`};
+const FAZER={
+ apagar:['Pode apagar','Volta sozinho ou é sobra, nada depende dele e não é a única cópia.'],
+ reduzir:['Dá para reduzir','Fica menor ou muda de lugar, e você continua com o que usa.'],
+ decidir:['Só você sabe','Depende do valor que isso tem para você. Cada item traz a dúvida e a minha recomendação.'],
+ manter:['Não mexa','']};
+const DISCOS=D.discos.map((d,n)=>({...d,n,total:d.total/D.gb,livre:d.livre/D.gb,nome:d.raiz.replace(/[\\/]$/,'')||'/'}));
+const I=D.itens.map(i=>({...i,gb:i.bytes/D.gb,ganho:i.decisao==='reduzir'?+i.ganho_gb:i.bytes/D.gb})).filter(i=>i.gb>0.005).sort((a,b)=>b.gb-a.gb);
+const soma=(a,c='gb')=>a.reduce((s,i)=>s+i[c],0);
+const CHAVE='mapa-do-disco:'+D.maquina+':'+D.data;
+const nota=(()=>{try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){return{}}})();
+const escolha=new Set((nota.escolha||[]).filter(x=>I.some(i=>i.id===x&&i.decisao!=='manter')));
+const rever=new Set(nota.rever||[]);
+let atual=0,ver='decisao';
+const doDisco=()=>I.filter(i=>i.disco===atual),disco=()=>DISCOS[atual];
+const marcados=n=>I.filter(i=>escolha.has(i.id)&&(n==null||i.disco===n));
+
+// ---------- topo ----------
+function topo(){
+ const facil=soma(I.filter(i=>i.decisao==='apagar'||i.decisao==='reduzir'),'ganho'),d=disco(),dec=soma(doDisco().filter(i=>i.decisao==='decidir'));
+ $('#h1').textContent=facil>=1||facil>=.1&&facil*D.gb>=d.medido*.05?`Dá para liberar ${facil>=1?num(Math.floor(facil),0)+' GB':gb(facil)} sem perder nada que você usa`:'Quase nada aqui é sobra: a escolha é sua';
+ $('#lede').innerHTML=(d.disco_inteiro?`O disco ${esc(d.nome)}`:`Análise só da pasta ${esc(d.nome.split(/[\\/]/).pop())}, com ${gb(d.medido/D.gb)}. O disco onde ela fica`)+` tem ${num(d.total,0)} GB e <b>${gb(d.livre)} livres</b> (${num(d.livre/d.total*100,0)}%). `+(dec?`Outros ${gb(dec)} dependem de você. `:'')+`Medido em ${dia(D.data)}, em ${esc(D.maquina)}.`+(D.anterior&&D.anterior.livres[D.discos[atual].raiz]!=null?` Em ${dia(D.anterior.data)}, eram ${gb(D.anterior.livres[D.discos[atual].raiz]/D.gb)} livres.`:'');
+ $('#feito').innerHTML=D.resultado?`<div class="feito"><h3>${esc(D.resultado.titulo)}</h3><p>${esc(D.resultado.texto)}</p></div>`:'';
+ $('#avisos').innerHTML=(D.avisos||[]).slice(0,3).map(a=>`<div class="warn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4.5M12 17.4v.1"/></svg><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p></div>`).join('');
+ $('#porques').innerHTML=(D.porques||[]).map(a=>`<div><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p></div>`).join('');$('#secPorque').hidden=!(D.porques||[]).length;
+ const t=$('#tabs');t.hidden=DISCOS.length<2;t.innerHTML=DISCOS.map(x=>`<button class="btn" data-disco="${x.n}" aria-pressed="${x.n===atual}">${esc(x.disco_inteiro?x.nome:x.nome.split(/[\\/]/).pop())} · ${gb(x.livre)} livres</button>`).join('');
+ $('#meta').value=Math.ceil(+D.meta_gb&&atual===0?D.meta_gb:d.disco_inteiro?Math.max(d.total*.2,d.livre+10):d.livre+soma(doDisco().filter(i=>i.decisao==='apagar'||i.decisao==='reduzir'),'ganho'));$('#msg').textContent=''}
+
+// ---------- mapa ----------
+function quadros(itens,x,y,w,h){const out=[],tot=soma(itens);if(!tot||w<=0||h<=0)return out;const k=w*h/tot;let a=itens.map(i=>({i,a:i.gb*k})).sort((p,q)=>q.a-p.a);
+ while(a.length){const s=Math.min(w,h);let row=[],best=Infinity,rs=0;for(let n=1;n<=a.length;n++){const r=a.slice(0,n),t=r.reduce((q,e)=>q+e.a,0),mx=r[0].a,mn=r[n-1].a,wr=Math.max(s*s*mx/(t*t),t*t/(s*s*mn));if(wr>best)break;best=wr;row=r;rs=t}
+  const th=rs/s;let o=0;for(const e of row){const len=e.a/th;out.push(w>=h?{i:e.i,x,y:y+o,w:th,h:len}:{i:e.i,x:x+o,y,w:len,h:th});o+=len}
+  if(w>=h){x+=th;w-=th}else{y+=th;h-=th}a=a.slice(row.length)}return out}
+const cx=document.createElement('canvas').getContext('2d');
+function linhas(texto,larg,fs){cx.font=`600 ${fs}px Bahnschrift,"DIN Alternate","Segoe UI",sans-serif`;let l=1,w=0;for(const p of texto.split(' ')){const m=cx.measureText(p).width+1;if(m>larg)return 0;const s=w?cx.measureText(' ').width:0;if(w+s+m>larg){l++;w=m}else w+=s+m}return l}
+function rotulo(e,i,w,h){
+ for(const[n,fs,px,classe,extra]of[[i.nome,14,20,'big',46],[i.curto||i.nome,14,20,'sm',34],[i.curto||i.nome,12,10,'sm',28],[i.curto||i.nome,12,10,'',10]]){
+  const l=linhas(n,w-px,fs);if(l&&l*fs*1.2+extra<=h&&(classe!=='big'||w>130)){if(fs===12)e.classList.add('xs');e.innerHTML=`<b>${esc(n)}</b>`+(classe?`<span class="${classe}">${gb(i.gb)}</span>`:'');return}}
+ e.style.padding='0'}
+function desenhar(){const m=$('#map'),W=m.clientWidth,H=W<700?900:Math.max(520,Math.min(660,W*.56)),d=disco();m.style.height=H+'px';m.innerHTML='';
+ const g={};for(const i of doDisco().filter(i=>!i.fora))(g[i[ver]]??=[]).push(i);
+ const grupos=Object.entries(g).map(([k,l])=>({nome:ver==='decisao'?FAZER[k][0]:k,l,gb:soma(l)}));
+ if(d.disco_inteiro)grupos.push({nome:'Livre',l:[{nome:'Livre',gb:d.livre,livre:1}],gb:d.livre});
+ for(const q of quadros(grupos,0,0,W,H)){const cab=q.h>56&&linhas(q.i.nome,q.w-12,15)===1,c=cab?26:4;
+  if(cab){const t=el('div','gh',`${esc(q.i.nome)} <span>${gb(q.i.gb)}</span>`);t.style.cssText=`left:${q.x+5}px;top:${q.y+2}px;width:${q.w-10}px`;m.append(t)}
+  for(const t of quadros(q.i.l,q.x+4,q.y+c,q.w-8,q.h-c-4)){const i=t.i,b=!i.livre&&i.decisao!=='manter',w=Math.max(2,t.w-2),h=Math.max(2,t.h-2),e=el(b?'button':'div','tile '+(i.livre?'free':'g-'+i.decisao));
+   e.style.cssText=`left:${t.x}px;top:${t.y}px;width:${w}px;height:${h}px`;if(!i.livre||!cab)rotulo(e,i,w,h);
+   if(b){e.dataset.id=i.id;e.setAttribute('aria-label',`${i.nome}, ${gb(i.gb)}, ${FAZER[i.decisao][0]}`);e.onclick=()=>trocar(i.id)}
+   e.onmousemove=v=>dica(v,i);e.onfocus=()=>dica(null,i,e.getBoundingClientRect());e.onmouseleave=e.onblur=()=>$('#tip').classList.remove('show');m.append(e)}}
+ pintar()}
+function dica(v,i,r){const t=$('#tip');t.innerHTML=`<b>${esc(i.nome)}</b><br>${gb(i.gb)}${i.livre?'':' · '+FAZER[i.decisao][0]}${i.uso?'<br>'+esc(i.uso):''}`;t.classList.add('show');const X=v?v.clientX:r.left,Y=v?v.clientY:r.top,b=t.getBoundingClientRect();t.style.left=Math.max(8,Math.min(innerWidth-b.width-8,X+14))+'px';t.style.top=(Y+b.height+24>innerHeight?Y-b.height-12:Y+16)+'px'}
+
+// ---------- lista ----------
+function mudou(i){if(i.antes===undefined||!D.anterior)return'';if(i.antes===null)return'<span class="chip mais">novo</span>';const x=(i.bytes-i.antes)/D.gb;return Math.abs(x)>=1?`<span class="chip${x>0?' mais':''}">${x>0?'cresceu':'diminuiu'} ${gb(Math.abs(x))}</span>`:''}
+function listar(){const alvo=$('#grupos');alvo.innerHTML='';const maior=Math.max(...doDisco().filter(i=>i.decisao!=='manter').map(i=>i.gb),1),q=$('#busca').value.trim().toLowerCase(),tp=$('#tipo').value;let vistos=0;
+ for(const k of['apagar','reduzir','decidir']){const todos=doDisco().filter(i=>i.decisao===k),l=todos.filter(i=>(!tp||i.tipo===tp)&&(!q||(i.nome+' '+i.resumo+' '+i.caminhos.join(' ')).toLowerCase().includes(q)));if(!l.length)continue;vistos+=l.length;
+  const s=el('section','g-'+k,`<div class="head"><div><h2><span class="sw"></span>${FAZER[k][0]} · ${gb(soma(l,'ganho'))}</h2><p class="sub">${FAZER[k][1]}</p></div>${k==='decidir'?'':`<button class="btn" data-todos="${k}"></button>`}</div>`),c=el('div','list');
+  for(const i of l){const linha=(t,v)=>v?`<dt>${t}</dt><dd>${v}</dd>`:'',r=el('div','row');r.dataset.linha=i.id;
+   r.innerHTML=`<label class="pick"><input type="checkbox" data-c="${esc(i.id)}"><span class="nm">${esc(i.nome)}${mudou(i)}<small>${esc([i.uso,i.recomendacao].filter(Boolean).join(' · ')||i.resumo)}</small></span><span class="bar"><i style="width:${i.gb/maior*100}%"></i></span><span class="num">${num(i.ganho,casas(i.ganho))} <small>GB</small></span></label><details><summary><u>O que sai, o que perco e como volta</u></summary><dl class="how">${linha('O que é',esc(i.resumo))}${linha('O que sai',esc(i.sai))}${linha('O que fica',esc(i.fica))}${linha('O que você perde',esc(i.perde))}${linha('Como volta',esc(i.volta))}${linha('Falta saber',esc(i.duvida))}${linha('Como eu sei',esc(i.prova))}${linha('Onde fica',i.caminhos.slice(0,8).map(p=>`<code>${esc(p)}</code>`).join('<br>')+(i.caminhos.length>8?`<br>e mais ${i.caminhos.length-8}`:''))}</dl></details>`;c.append(r)}
+  s.append(c);alvo.append(s)}
+ if(!vistos)alvo.innerHTML='<section><p class="sub">Nenhum item com esse nome ou tipo.</p></section>';pintar()}
+function manter(){const l=doDisco().filter(i=>i.decisao==='manter');$('#tManter').textContent=`Não mexa · ${gb(soma(l.filter(i=>!i.fora)))}`;$('#corpoManter').innerHTML=l.map(i=>`<tr><td><b>${esc(i.nome)}</b>${mudou(i)}<p>${esc(i.resumo)}</p></td><td class="num">${num(i.gb,casas(i.gb))} <small>GB</small></td></tr>`).join('')}
+
+// ---------- escolhas ----------
+function trocar(id,v=!escolha.has(id)){v?escolha.add(id):escolha.delete(id);rever.delete(id);$('#msg').textContent='';pintar()}
+function pintar(){
+ $$('[data-id]').forEach(e=>{const o=escolha.has(e.dataset.id);e.classList.toggle('on',o);e.setAttribute('aria-pressed',o)});
+ $$('[data-c]').forEach(e=>e.checked=escolha.has(e.dataset.c));
+ $$('[data-linha]').forEach(e=>{const id=e.dataset.linha,r=rever.has(id);e.classList.toggle('on',escolha.has(id));let c=e.querySelector('.rev');if(r&&!c)e.querySelector('.nm').insertBefore(el('span','rev','<span class="chip">reveja</span>'),e.querySelector('.nm small'));if(!r&&c)c.remove()});
+ $$('[data-todos]').forEach(b=>{const l=doDisco().filter(i=>i.decisao===b.dataset.todos);b.textContent=l.every(i=>escolha.has(i.id))?(l.length>1?`Desmarcar os ${l.length}`:'Desmarcar'):(l.length>1?`Marcar os ${l.length}`:'Marcar')});
+ $$('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===ver));
+ const d=disco(),g=soma(marcados(atual),'ganho'),tudo=soma(marcados(),'ganho'),f=d.livre+g;
+ $('#dMarcado').textContent=tudo?gb(tudo):'Nada ainda';$('#dLivre').textContent=gb(f);$('#dTexto').textContent=`${num(f/d.total*100,0)}% do disco ${d.disco_inteiro?d.nome+' ':''}livre`;$('#dBarra').style.width=f/d.total*100+'%';
+ const usado=d.total-d.livre-g;$('#barra').innerHTML=`<i class="g-manter" style="flex:${usado}"></i>${g?`<i class="g-apagar" style="flex:${g}"></i>`:''}<i class="livre" style="flex:${d.livre}"></i>`;
+ $('#legenda').innerHTML=`<li class="g-manter"><span class="sw"></span>Usado <b>${gb(usado)}</b></li>${g?`<li class="g-apagar"><span class="sw"></span>Suas escolhas liberam <b>${gb(g)}</b></li>`:''}<li class="livre"><span class="sw" style="border:1px solid var(--ink2)"></span>Livre agora <b>${gb(d.livre)}</b></li>`;
+ $('#copiar').disabled=$('#limpar').disabled=!tudo;$('#saida').hidden=true;
+ try{localStorage.setItem(CHAVE,JSON.stringify({escolha:[...escolha],rever:[...rever]}))}catch(e){}}
+function limparDisco(){marcados(atual).forEach(i=>{escolha.delete(i.id);rever.delete(i.id)})}
+$('#seguro').onclick=()=>{limparDisco();const l=doDisco().filter(i=>i.decisao==='apagar');l.forEach(i=>escolha.add(i.id));pintar();$('#msg').textContent=`${l.length} ${l.length===1?'item seguro marcado':'itens seguros marcados'}: ${gb(soma(l,'ganho'))}.`};
+// Do mais seguro ao mais delicado, e em cada nível o menor item que já basta. O que eu recomendo manter nunca entra sozinho.
+const ORDEM=i=>i.decisao==='apagar'?0:i.decisao==='reduzir'?1:i.voto==='apagar'?2:3;
+$('#irMeta').onclick=()=>{const meta=+$('#meta').value;if(!(meta>0))return;limparDisco();let f=disco().livre,pr=0;
+ for(let n=0;n<4;n++){const l=doDisco().filter(i=>i.decisao!=='manter'&&i.voto!=='manter'&&ORDEM(i)===n).sort((a,b)=>b.ganho-a.ganho);
+  while(l.length&&f<meta){const k=l.findLastIndex(i=>f+i.ganho>=meta),i=l.splice(Math.max(k,0),1)[0];escolha.add(i.id);f+=i.ganho;if(n>1){rever.add(i.id);pr++}}}
+ pintar();$('#msg').textContent=f>=meta?(pr?`Meta alcançada. Reveja ${pr===1?'o item laranja marcado':`os ${pr} itens laranja marcados`}: só você sabe se ${pr===1?'pode':'podem'} sair.`:'Meta alcançada.'):`Mesmo com tudo isso faltam ${gb(meta-f)}. O que recomendo manter ficou de fora.`};
+$('#limpar').onclick=()=>{escolha.clear();rever.clear();$('#msg').textContent='';pintar()};
+$('#copiar').onclick=async()=>{const l=marcados().sort((a,b)=>ORDEM(a)-ORDEM(b)||b.gb-a.gb),t=`Use a skill free-up-disk-space. Escolhi ${l.length} ${l.length===1?'item':'itens'} (${gb(soma(l,'ganho'))}).\nMáquina: ${D.maquina} | Análise: ${D.data} | Pasta: ${D.pasta}\n`+l.map(i=>`- [${i.id}] ${i.decisao==='reduzir'?'Reduzir':'Apagar'}: ${i.nome} (${gb(i.ganho)}) | sai: ${i.sai}`).join('\n')+'\nConfira cada um e me peça confirmação antes de apagar.';
+ try{await navigator.clipboard.writeText(t);$('#copiar').textContent='Pedido copiado';setTimeout(()=>$('#copiar').textContent='Copiar meu pedido',2500)}catch(e){const o=$('#saida');o.hidden=false;o.value=t;o.focus();o.select()}};
+document.addEventListener('change',e=>{if(e.target.dataset.c)trocar(e.target.dataset.c,e.target.checked)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{todos,ver:v,disco:n}=b.dataset;
+ if(todos){const l=doDisco().filter(i=>i.decisao===todos),x=!l.every(i=>escolha.has(i.id));l.forEach(i=>x?escolha.add(i.id):escolha.delete(i.id));pintar()}
+ if(v){ver=v;desenhar()}if(n!=null){atual=+n;tudo()}});
+$('#busca').oninput=$('#tipo').onchange=listar;
+function tudo(){topo();const tem=new Set(doDisco().filter(i=>i.decisao!=='manter').map(i=>i.tipo));$('#tipo').innerHTML='<option value="">Todos os tipos</option>'+D.tipos.filter(t=>tem.has(t)).map(t=>`<option>${t}</option>`).join('');listar();manter();desenhar()}
+tudo();let larg=$('#map').clientWidth;new ResizeObserver(()=>{const w=$('#map').clientWidth;if(w!==larg){larg=w;desenhar()}}).observe($('#map'));
+</script></body></html>
